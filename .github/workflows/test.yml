@@ -1,0 +1,22 @@
+name: UART
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: bash
+        run: |
+          sudo apt-get update && sudo apt-get install -y iverilog
+          iverilog -g2012 -s tb -o sim uart.v tb.v
+          vvp sim | tee result.log
+          grep -q "^PASS:" result.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uart-waveform
+          path: uart.vcd
